@@ -16,7 +16,8 @@ const StepWizard: React.FC<StepWizardProps> = ({ onComplete, isLoading }) => {
         budget: '',
         audience: '',
         platform: 'automatic',
-        experience: 'beginner'
+        experience: 'beginner',
+        mode: 'paid'
     });
 
     const formatBRL = (value: string) => {
@@ -31,6 +32,12 @@ const StepWizard: React.FC<StepWizardProps> = ({ onComplete, isLoading }) => {
 
     const steps = [
         {
+            title: "Escolha seu Caminho",
+            description: "Você quer focar em anúncios pagos ou crescimento orgânico?",
+            field: "mode",
+            type: "mode-select"
+        },
+        {
             title: "Sobre o seu Negócio",
             description: "O que você vende ou qual serviço presta?",
             field: "niche",
@@ -39,9 +46,9 @@ const StepWizard: React.FC<StepWizardProps> = ({ onComplete, isLoading }) => {
         },
         {
             title: "Seu Objetivo",
-            description: "O que você quer alcançar com esses anúncios?",
+            description: formData.mode === 'paid' ? "O que você quer alcançar com esses anúncios?" : "O que você quer alcançar com seu conteúdo?",
             field: "goal",
-            placeholder: "Ex: Vender mais pelo site, receber mensagens...",
+            placeholder: formData.mode === 'paid' ? "Ex: Vender mais pelo site, receber mensagens..." : "Ex: Ganhar seguidores, autoridade, tráfego SEO...",
             type: "text"
         },
         {
@@ -52,15 +59,15 @@ const StepWizard: React.FC<StepWizardProps> = ({ onComplete, isLoading }) => {
             type: "textarea"
         },
         {
-            title: "Orçamento",
-            description: "Quanto pretende investir por mês?",
+            title: formData.mode === 'paid' ? "Orçamento Mensal" : "Recursos e Tempo",
+            description: formData.mode === 'paid' ? "Quanto pretende investir por mês em anúncios?" : "Quanto tempo ou quanto pretende investir em produção?",
             field: "budget",
-            placeholder: "Ex: R$ 1.500,00 por mês...",
+            placeholder: formData.mode === 'paid' ? "Ex: R$ 1.500,00 por mês..." : "Ex: 4 horas por dia, R$ 500 em editores...",
             type: "text"
         },
         {
-            title: "Plataforma e Experiência",
-            description: "Onde prefere anunciar e qual seu nível?",
+            title: "Canais e Experiência",
+            description: formData.mode === 'paid' ? "Onde prefere anunciar e qual seu nível?" : "Quais canais pretende focar e qual sua experiência?",
             field: "misc",
             type: "custom"
         }
@@ -97,6 +104,27 @@ const StepWizard: React.FC<StepWizardProps> = ({ onComplete, isLoading }) => {
             </div>
 
             <div className="space-y-6">
+                {steps[currentStep].type === 'mode-select' && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <button
+                            onClick={() => { setFormData({ ...formData, mode: 'paid' }); handleNext(); }}
+                            className={`p-6 rounded-3xl border-2 text-left transition-all group ${formData.mode === 'paid' ? 'border-indigo-600 bg-indigo-50' : 'border-slate-200 hover:border-indigo-300'}`}
+                        >
+                            <div className="w-12 h-12 bg-indigo-600 rounded-2xl flex items-center justify-center text-2xl mb-4 shadow-lg shadow-indigo-200 group-hover:scale-110 transition-transform">💰</div>
+                            <h3 className="font-black text-slate-900 text-lg">Tráfego Pago</h3>
+                            <p className="text-slate-500 text-xs font-medium mt-1">Anúncios no Meta, Google, TikTok. Foco em ROI rápido.</p>
+                        </button>
+                        <button
+                            onClick={() => { setFormData({ ...formData, mode: 'organic', platform: 'instagram' }); handleNext(); }}
+                            className={`p-6 rounded-3xl border-2 text-left transition-all group ${formData.mode === 'organic' ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 hover:border-emerald-300'}`}
+                        >
+                            <div className="w-12 h-12 bg-emerald-600 rounded-2xl flex items-center justify-center text-2xl mb-4 shadow-lg shadow-emerald-200 group-hover:scale-110 transition-transform">🌿</div>
+                            <h3 className="font-black text-slate-900 text-lg">Tráfego Orgânico</h3>
+                            <p className="text-slate-500 text-xs font-medium mt-1">SEO, Instagram, YouTube, Viralização. Foco em longo prazo.</p>
+                        </button>
+                    </div>
+                )}
+
                 {steps[currentStep].type === 'text' && (
                     <input
                         type="text"
@@ -104,7 +132,7 @@ const StepWizard: React.FC<StepWizardProps> = ({ onComplete, isLoading }) => {
                         placeholder={steps[currentStep].placeholder}
                         value={(formData as any)[steps[currentStep].field]}
                         onChange={(e) => {
-                            const value = steps[currentStep].field === 'budget'
+                            const value = steps[currentStep].field === 'budget' && formData.mode === 'paid'
                                 ? formatBRL(e.target.value)
                                 : e.target.value;
                             setFormData({ ...formData, [steps[currentStep].field]: value });
@@ -126,9 +154,9 @@ const StepWizard: React.FC<StepWizardProps> = ({ onComplete, isLoading }) => {
                 {steps[currentStep].type === 'custom' && (
                     <div className="space-y-4">
                         <div>
-                            <label className="block text-[10px] font-bold text-slate-700 mb-2 uppercase tracking-wide">Plataforma Preferida</label>
+                            <label className="block text-[10px] font-bold text-slate-700 mb-2 uppercase tracking-wide">{formData.mode === 'paid' ? 'Plataforma Preferida' : 'Canal de Foco'}</label>
                             <div className="grid grid-cols-2 gap-2 sm:gap-3">
-                                {['automatic', 'meta', 'google', 'tiktok'].map((p) => (
+                                {(formData.mode === 'paid' ? ['automatic', 'meta', 'google', 'tiktok'] : ['instagram', 'youtube', 'tiktok', 'seo']).map((p) => (
                                     <button
                                         key={p}
                                         onClick={() => setFormData({ ...formData, platform: p as any })}

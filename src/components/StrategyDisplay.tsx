@@ -13,7 +13,7 @@ interface StrategyDisplayProps {
 const StrategyDisplay: React.FC<StrategyDisplayProps> = ({ strategy, onReset }) => {
     const [checkedItems, setCheckedItems] = useState<{ [key: string]: boolean }>({});
 
-    const [diagMetrics, setDiagMetrics] = useState<CampaignMetrics>({ ctr: '', cpc: '', conversions: '', spend: '' });
+    const [diagMetrics, setDiagMetrics] = useState<CampaignMetrics>({ ctr: '', cpc: '', conversions: '', spend: '', reach: '', engagement: '' });
     const [diagResult, setDiagResult] = useState<string | null>(null);
     const [isDiagnosing, setIsDiagnosing] = useState(false);
 
@@ -44,17 +44,25 @@ const StrategyDisplay: React.FC<StrategyDisplayProps> = ({ strategy, onReset }) 
 
 
     const handleRunDiagnosis = async () => {
-        if (!diagMetrics.ctr || !diagMetrics.cpc) {
-            alert("Preencha ao menos CTR e CPC para análise.");
-            return;
+        const isPaid = (strategy as any).mode !== 'organic';
+        if (isPaid) {
+            if (!diagMetrics.ctr || !diagMetrics.cpc) {
+                alert("Preencha ao menos o CTR e o CPC para que eu possa gerar seu Raio-X.");
+                return;
+            }
+        } else {
+            if (!diagMetrics.reach || !diagMetrics.engagement) {
+                alert("Preencha ao menos o Alcance e o Engajamento para que eu possa gerar seu Raio-X.");
+                return;
+            }
         }
         setIsDiagnosing(true);
         setDiagResult(null);
         try {
-            const result = await diagnoseMetrics(strategy.overview, diagMetrics);
+            const result = await diagnoseMetrics(strategy.niche || strategy.overview, diagMetrics, (strategy as any).mode || 'paid');
             setDiagResult(result);
         } catch (e) {
-            alert("Erro na análise.");
+            alert("Ops! Tive um problema ao processar seus dados. Tente novamente.");
         } finally {
             setIsDiagnosing(false);
         }
@@ -106,108 +114,114 @@ const StrategyDisplay: React.FC<StrategyDisplayProps> = ({ strategy, onReset }) 
 
 
             {/* Diagnóstico de Métricas */}
-            <section className="bg-slate-900 text-white p-6 rounded-3xl shadow-xl print:hidden relative">
-                <div className="mb-6">
+            <section className="bg-slate-900 text-white p-6 rounded-3xl shadow-xl relative print:bg-transparent print:text-slate-900 print:shadow-none print:p-0">
+                <div className="mb-6 print:hidden">
                     <h3 className="text-2xl font-black mb-2 flex items-center gap-3">
-                        <span className="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center text-lg">📈</span>
-                        Diagnóstico de Performance
+                        <span className="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center text-lg">🔍</span>
+                        Raio-X de Performance
                     </h3>
-                    <p className="text-slate-400 text-sm font-medium">Preencha os dados da sua campanha atual para receber uma análise da IA.</p>
+                    <p className="text-slate-400 text-sm font-medium">Insira os números reais da sua campanha para que nossa IA identifique gargalos e oportunidades de otimização em segundos.</p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8 print:hidden">
+                    {/* Linha 1: CTR (Pago) ou Alcance (Orgânico) */}
                     <div className="space-y-3 group/item">
                         <div className="flex flex-col relative">
                             <label className="text-[10px] font-bold uppercase text-slate-400 mb-1 flex items-center gap-1.5 cursor-help">
-                                CTR Atual (%)
+                                {strategy.mode === 'paid' ? 'Atração do Anúncio (CTR)' : 'Alcance Total'}
                                 <span className="w-3.5 h-3.5 rounded-full border border-slate-600 flex items-center justify-center text-[8px] opacity-50 group-hover/item:opacity-100 transition-opacity">?</span>
                             </label>
 
-                            {/* Tooltip */}
                             <div className="absolute left-0 bottom-full mb-2 w-64 bg-slate-800 border border-slate-700 p-4 rounded-2xl shadow-2xl opacity-0 invisible group-hover/item:opacity-100 group-hover/item:visible transition-all z-20 pointer-events-none">
-                                <h5 className="text-indigo-400 font-black text-[10px] uppercase mb-2 tracking-widest">Exemplos de CTR</h5>
+                                <h5 className="text-indigo-400 font-black text-[10px] uppercase mb-2 tracking-widest">{strategy.mode === 'paid' ? 'Meta de CTR' : 'Impacto Orgânico'}: {strategy.niche}</h5>
                                 <div className="space-y-3">
                                     <div className="border-l-2 border-green-500 pl-3">
-                                        <p className="text-[10px] text-white font-bold mb-0.5">CTR 3.5% (Excelente)</p>
-                                        <p className="text-[9px] text-slate-400 font-medium">Seu criativo é magnético. Público muito interessado.</p>
-                                    </div>
-                                    <div className="border-l-2 border-red-500 pl-3">
-                                        <p className="text-[10px] text-white font-bold mb-0.5">CTR 0.5% (Preocupante)</p>
-                                        <p className="text-[9px] text-slate-400 font-medium">O anúncio está ignorado. Hora de mudar a imagem ou a oferta.</p>
+                                        <p className="text-[10px] text-white font-bold mb-0.5">{strategy.mode === 'paid' ? 'Acima de 2%' : 'Alcance em Alta'}</p>
+                                        <p className="text-[9px] text-slate-400 font-medium">
+                                            {strategy.mode === 'paid'
+                                                ? `Sinal que o público de **${strategy.niche}** achou sua oferta irresistível.`
+                                                : `Seu conteúdo de **${strategy.niche}** está sendo entregue para novas pessoas.`}
+                                        </p>
                                     </div>
                                 </div>
                                 <div className="absolute w-2 h-2 bg-slate-800 border-r border-b border-slate-700 rotate-45 left-4 -bottom-1"></div>
                             </div>
 
-                            <span className="text-[9px] text-indigo-300 leading-tight mb-2">Atratividade: De 100 pessoas que viram, quantas clicaram?</span>
+                            <span className="text-[9px] text-indigo-300 leading-tight mb-2">
+                                {strategy.mode === 'paid' ? 'Poder de parada: De 100 pessoas, quantas clicaram?' : 'Quantas pessoas únicas viram seu conteúdo no total.'}
+                            </span>
                         </div>
                         <input
                             type="text"
-                            placeholder="0,00%"
+                            placeholder={strategy.mode === 'paid' ? "0,00%" : "0"}
                             className="w-full bg-white/10 border border-white/20 p-4 rounded-xl outline-none focus:border-indigo-400 transition-all text-white font-black"
-                            value={diagMetrics.ctr}
-                            onChange={e => setDiagMetrics({ ...diagMetrics, ctr: formatPercent(e.target.value) })}
+                            value={strategy.mode === 'paid' ? diagMetrics.ctr : diagMetrics.reach}
+                            onChange={e => setDiagMetrics({
+                                ...diagMetrics,
+                                [strategy.mode === 'paid' ? 'ctr' : 'reach']: strategy.mode === 'paid' ? formatPercent(e.target.value) : formatNumber(e.target.value)
+                            })}
                         />
                     </div>
 
+                    {/* Linha 2: CPC (Pago) ou Engajamento (Orgânico) */}
                     <div className="space-y-3 group/item">
                         <div className="flex flex-col relative">
                             <label className="text-[10px] font-bold uppercase text-slate-400 mb-1 flex items-center gap-1.5 cursor-help">
-                                CPC Médio (R$)
+                                {strategy.mode === 'paid' ? 'Custo de Tráfego (CPC)' : 'Taxa de Engajamento'}
                                 <span className="w-3.5 h-3.5 rounded-full border border-slate-600 flex items-center justify-center text-[8px] opacity-50 group-hover/item:opacity-100 transition-opacity">?</span>
                             </label>
 
-                            {/* Tooltip */}
                             <div className="absolute left-0 bottom-full mb-2 w-64 bg-slate-800 border border-slate-700 p-4 rounded-2xl shadow-2xl opacity-0 invisible group-hover/item:opacity-100 group-hover/item:visible transition-all z-20 pointer-events-none">
-                                <h5 className="text-indigo-400 font-black text-[10px] uppercase mb-2 tracking-widest">Cenários de CPC</h5>
+                                <h5 className="text-indigo-400 font-black text-[10px] uppercase mb-2 tracking-widest">{strategy.mode === 'paid' ? 'Leilão' : 'Conexão'}: {strategy.niche}</h5>
                                 <div className="space-y-3">
-                                    <div className="border-l-2 border-green-500 pl-3">
-                                        <p className="text-[10px] text-white font-bold mb-0.5">CPC R$ 0,40 (Escalável)</p>
-                                        <p className="text-[9px] text-slate-400 font-medium">Tráfego barato, permite testar muitos públicos com pouco gasto.</p>
-                                    </div>
-                                    <div className="border-l-2 border-red-500 pl-3">
-                                        <p className="text-[10px] text-white font-bold mb-0.5">CPC R$ 4,50 (Elevado)</p>
-                                        <p className="text-[9px] text-slate-400 font-medium">Leilão caro ou público muito nichado. Exige alta taxa de venda.</p>
+                                    <div className="border-l-2 border-indigo-500 pl-3">
+                                        <p className="text-[10px] text-white font-bold mb-0.5">{strategy.mode === 'paid' ? 'CPC Sob Controle' : 'Público Quente'}</p>
+                                        <p className="text-[9px] text-slate-400 font-medium">
+                                            {strategy.mode === 'paid'
+                                                ? `Visitante barato no nicho de **${strategy.niche}**.`
+                                                : `Pessoas estão reagindo e salvando seus posts de **${strategy.niche}**.`}
+                                        </p>
                                     </div>
                                 </div>
                                 <div className="absolute w-2 h-2 bg-slate-800 border-r border-b border-slate-700 rotate-45 left-4 -bottom-1"></div>
                             </div>
 
-                            <span className="text-[9px] text-indigo-300 leading-tight mb-2">O seu "pedágio": Quanto você paga por cada novo visitante.</span>
+                            <span className="text-[9px] text-indigo-300 leading-tight mb-2">
+                                {strategy.mode === 'paid' ? 'Quanto você paga por cada novo interessado que chega.' : 'A % de pessoas que não apenas viram, mas interagiram.'}
+                            </span>
                         </div>
                         <input
                             type="text"
-                            placeholder="R$ 0,00"
+                            placeholder={strategy.mode === 'paid' ? "R$ 0,00" : "0,00%"}
                             className="w-full bg-white/10 border border-white/20 p-4 rounded-xl outline-none focus:border-indigo-400 transition-all text-white font-black"
-                            value={diagMetrics.cpc}
-                            onChange={e => setDiagMetrics({ ...diagMetrics, cpc: formatBRL(e.target.value) })}
+                            value={strategy.mode === 'paid' ? diagMetrics.cpc : diagMetrics.engagement}
+                            onChange={e => setDiagMetrics({
+                                ...diagMetrics,
+                                [strategy.mode === 'paid' ? 'cpc' : 'engagement']: strategy.mode === 'paid' ? formatBRL(e.target.value) : formatPercent(e.target.value)
+                            })}
                         />
                     </div>
 
+                    {/* Linha 3: Conversões (Ambos) */}
                     <div className="space-y-3 group/item">
                         <div className="flex flex-col relative">
                             <label className="text-[10px] font-bold uppercase text-slate-400 mb-1 flex items-center gap-1.5 cursor-help">
-                                Conversões
+                                {strategy.mode === 'paid' ? 'Resultados (Conversões)' : 'Cliques / Conversões'}
                                 <span className="w-3.5 h-3.5 rounded-full border border-slate-600 flex items-center justify-center text-[8px] opacity-50 group-hover/item:opacity-100 transition-opacity">?</span>
                             </label>
 
-                            {/* Tooltip */}
                             <div className="absolute right-0 bottom-full mb-2 w-64 bg-slate-800 border border-slate-700 p-4 rounded-2xl shadow-2xl opacity-0 invisible group-hover/item:opacity-100 group-hover/item:visible transition-all z-20 pointer-events-none">
-                                <h5 className="text-indigo-400 font-black text-[10px] uppercase mb-2 tracking-widest">Tipo de Conversão</h5>
+                                <h5 className="text-indigo-400 font-black text-[10px] uppercase mb-2 tracking-widest">Conversão: {strategy.niche}</h5>
                                 <div className="space-y-3">
                                     <div className="border-l-2 border-indigo-500 pl-3">
-                                        <p className="text-[10px] text-white font-bold mb-0.5">Vendas Diretas</p>
-                                        <p className="text-[9px] text-slate-400 font-medium">Pedidos fechados no Checkout ou Loja Virtual.</p>
-                                    </div>
-                                    <div className="border-l-2 border-indigo-500 pl-3">
-                                        <p className="text-[10px] text-white font-bold mb-0.5">Leads / WhatsApp</p>
-                                        <p className="text-[9px] text-slate-400 font-medium">Contatos que geraram uma conversa ou orçamento.</p>
+                                        <p className="text-[10px] text-white font-bold mb-0.5">Vendas ou Leads</p>
+                                        <p className="text-[9px] text-slate-400 font-medium">Quantos fecharam negócio em **${strategy.niche}** através deste canal.</p>
                                     </div>
                                 </div>
                                 <div className="absolute w-2 h-2 bg-slate-800 border-r border-b border-slate-700 rotate-45 right-4 -bottom-1"></div>
                             </div>
 
-                            <span className="text-[9px] text-indigo-300 leading-tight mb-2">O resultado real: Vendas feitas ou contatos recebidos.</span>
+                            <span className="text-[9px] text-indigo-300 leading-tight mb-2">O dado final: Vendas feitas ou contatos recebidos.</span>
                         </div>
                         <input
                             type="text"
@@ -218,45 +232,54 @@ const StrategyDisplay: React.FC<StrategyDisplayProps> = ({ strategy, onReset }) 
                         />
                     </div>
 
+                    {/* Linha 4: Investimento (Pago) ou CTR Orgânico (Orgânico) */}
                     <div className="space-y-3 group/item">
                         <div className="flex flex-col relative">
                             <label className="text-[10px] font-bold uppercase text-slate-400 mb-1 flex items-center gap-1.5 cursor-help">
-                                Investimento Total (R$)
+                                {strategy.mode === 'paid' ? 'Dinheiro Investido' : 'CTR Orgânico'}
                                 <span className="w-3.5 h-3.5 rounded-full border border-slate-600 flex items-center justify-center text-[8px] opacity-50 group-hover/item:opacity-100 transition-opacity">?</span>
                             </label>
 
-                            {/* Tooltip */}
                             <div className="absolute right-0 bottom-full mb-2 w-64 bg-slate-800 border border-slate-700 p-4 rounded-2xl shadow-2xl opacity-0 invisible group-hover/item:opacity-100 group-hover/item:visible transition-all z-20 pointer-events-none">
-                                <h5 className="text-indigo-400 font-black text-[10px] uppercase mb-2 tracking-widest">Custo Total</h5>
+                                <h5 className="text-indigo-400 font-black text-[10px] uppercase mb-2 tracking-widest">{strategy.mode === 'paid' ? 'Investimento' : 'Eficiência'}: {strategy.niche}</h5>
                                 <div className="space-y-3">
                                     <div className="border-l-2 border-indigo-500 pl-3">
-                                        <p className="text-[10px] text-white font-bold mb-0.5">Investimento em Anúncios</p>
-                                        <p className="text-[9px] text-slate-400 font-medium">Quanto você gastou no total para obter os resultados informados.</p>
+                                        <p className="text-[10px] text-white font-bold mb-0.5">{strategy.mode === 'paid' ? 'Total Gasto' : 'Cliques na Bio/Link'}</p>
+                                        <p className="text-[9px] text-slate-400 font-medium">
+                                            {strategy.mode === 'paid'
+                                                ? `A soma injetada na plataforma.`
+                                                : `Quantas pessoas clicaram no seu link de **${strategy.niche}** espontaneamente.`}
+                                        </p>
                                     </div>
                                 </div>
                                 <div className="absolute w-2 h-2 bg-slate-800 border-r border-b border-slate-700 rotate-45 right-4 -bottom-1"></div>
                             </div>
 
-                            <span className="text-[9px] text-indigo-300 leading-tight mb-2">Crucial para o ROAS: Total investido no período.</span>
+                            <span className="text-[9px] text-indigo-300 leading-tight mb-2">
+                                {strategy.mode === 'paid' ? 'O valor total que você injetou no período.' : 'A % de pessoas que clicaram no link após ver o post.'}
+                            </span>
                         </div>
                         <input
                             type="text"
-                            placeholder="R$ 0,00"
+                            placeholder={strategy.mode === 'paid' ? "R$ 0,00" : "0,00%"}
                             className="w-full bg-white/10 border border-white/20 p-4 rounded-xl outline-none focus:border-indigo-400 transition-all text-white font-black"
-                            value={diagMetrics.spend}
-                            onChange={e => setDiagMetrics({ ...diagMetrics, spend: formatBRL(e.target.value) })}
+                            value={strategy.mode === 'paid' ? diagMetrics.spend : diagMetrics.ctr}
+                            onChange={e => setDiagMetrics({
+                                ...diagMetrics,
+                                [strategy.mode === 'paid' ? 'spend' : 'ctr']: strategy.mode === 'paid' ? formatBRL(e.target.value) : formatPercent(e.target.value)
+                            })}
                         />
                     </div>
                 </div>
 
                 {diagResult && (
-                    <div className="bg-white/5 border border-indigo-500/30 p-8 rounded-3xl mb-8 animate-in slide-in-from-top-4 duration-500">
+                    <div className="bg-white/5 border border-indigo-500/30 p-8 rounded-3xl mb-8 animate-in slide-in-from-top-4 duration-500 print:bg-slate-50 print:border-slate-200 print:p-6 print:mb-0">
                         <div className="flex items-center gap-3 mb-6">
                             <div className="w-2 h-6 bg-indigo-500 rounded-full"></div>
-                            <h4 className="font-black text-indigo-400 uppercase text-xs tracking-[0.2em]">Feedback Técnico IA</h4>
+                            <h4 className="font-black text-indigo-400 uppercase text-xs tracking-[0.2em] print:text-indigo-600">Análise Crítica do Consultor IA</h4>
                         </div>
                         <div
-                            className="markdown-content text-slate-200"
+                            className="markdown-content text-slate-200 print:text-slate-800"
                             dangerouslySetInnerHTML={{ __html: getMarkdownHtml(diagResult) }}
                         />
                     </div>
@@ -265,14 +288,14 @@ const StrategyDisplay: React.FC<StrategyDisplayProps> = ({ strategy, onReset }) 
                 <button
                     onClick={handleRunDiagnosis}
                     disabled={isDiagnosing}
-                    className="w-full bg-indigo-500 hover:bg-indigo-400 py-5 rounded-2xl font-black uppercase text-sm tracking-widest transition-all disabled:opacity-30 shadow-lg shadow-indigo-950 flex items-center justify-center gap-3"
+                    className="w-full bg-indigo-500 hover:bg-indigo-400 py-5 rounded-2xl font-black uppercase text-sm tracking-widest transition-all disabled:opacity-30 shadow-lg shadow-indigo-950 flex items-center justify-center gap-3 print:hidden"
                 >
                     {isDiagnosing ? (
                         <>
                             <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                            Analisando seu Tráfego...
+                            Cruzando dados e gerando insights...
                         </>
-                    ) : "Rodar Diagnóstico Técnico"}
+                    ) : "Gerar Raio-X de Performance"}
                 </button>
             </section>
 

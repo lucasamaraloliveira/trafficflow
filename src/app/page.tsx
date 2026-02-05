@@ -87,7 +87,8 @@ export default function Home() {
       const enrichedResult = {
         ...result,
         id: Math.random().toString(36).substring(7),
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
+        niche: data.niche
       };
       setStrategy(enrichedResult);
       setHistory(prev => [enrichedResult, ...prev]);
@@ -223,10 +224,10 @@ export default function Home() {
               </div>
               <h1 className="text-4xl sm:text-6xl md:text-8xl font-black text-slate-900 leading-[0.9] tracking-tighter">
                 Sua IA Privada de <br />
-                <span className="text-indigo-600">Tráfego Pago.</span>
+                <span className="text-indigo-600">Crescimento Digital.</span>
               </h1>
               <p className="text-lg sm:text-2xl text-slate-500 max-w-3xl mx-auto leading-relaxed font-medium">
-                Chega de queimar dinheiro. Tenha um roteiro técnico, visual e prático feito sob medida para o seu nicho.
+                Seja com anúncios ou conteúdo orgânico: tenha um roteiro técnico, visual e prático feito sob medida para o seu nicho.
               </p>
             </div>
 
@@ -243,7 +244,7 @@ export default function Home() {
               {[
                 { icon: "🎯", title: "Alta Precisão", desc: "Análise de público baseada em comportamentos reais de compra." },
                 { icon: "📑", title: "Histórico de Planos", desc: "Acesse e gerencie todos os seus planos de execução salvos em sua conta." },
-                { icon: "📈", title: "Diagnóstico", desc: "Insira suas métricas e receba ajustes técnicos semanais." }
+                { icon: "🔍", title: "Raio-X de Performance", desc: "Identifique gargalos e oportunidades escondidas nos seus números de tráfego." }
               ].map((f, i) => (
                 <div key={i} className="bg-white p-8 rounded-3xl border border-slate-100 text-left space-y-4 hover:shadow-2xl transition-all hover:-translate-y-2">
                   <div className="text-4xl">{f.icon}</div>

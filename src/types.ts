@@ -4,8 +4,9 @@ export interface UserInput {
     goal: string;
     budget: string;
     audience: string;
-    platform: 'meta' | 'google' | 'tiktok' | 'automatic';
+    platform: 'meta' | 'google' | 'tiktok' | 'automatic' | 'instagram' | 'youtube' | 'seo';
     experience: 'beginner' | 'intermediate' | 'expert';
+    mode: 'paid' | 'organic';
 }
 
 export interface StrategyStep {
@@ -27,6 +28,8 @@ export interface TrafficStrategy {
     kpisToWatch: string[];
     nextSteps: StrategyStep[];
     adCopy?: string;
+    niche?: string;
+    mode?: 'paid' | 'organic';
 }
 
 export interface CampaignMetrics {
@@ -34,5 +37,7 @@ export interface CampaignMetrics {
     cpc: string;
     conversions: string;
     spend: string;
+    reach?: string;
+    engagement?: string;
 }
 

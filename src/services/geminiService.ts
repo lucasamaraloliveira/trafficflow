@@ -7,14 +7,20 @@ const getAI = () => new GoogleGenAI({ apiKey: process.env.NEXT_PUBLIC_GEMINI_API
 export const generateTrafficStrategy = async (input: UserInput): Promise<TrafficStrategy> => {
     const ai = getAI();
 
+    const persona = input.mode === 'paid'
+        ? 'Especialista Sênior em Tráfego Pago'
+        : 'Estrategista Sênior em Tráfego Orgânico e SEO';
+
     const prompt = `
-    Aja como um Especialista Sênior em Tráfego Pago. 
+    Aja como um ${persona}. 
     Crie um plano estratégico detalhado e intuitivo para:
+    Modo: ${input.mode === 'paid' ? 'Tráfego Pago (Ads)' : 'Tráfego Orgânico (Conteúdo/SEO)'}
     Nicho: ${input.niche}
     Objetivo: ${input.goal}
     Público: ${input.audience}
     Plataforma: ${input.platform}
     Experiência: ${input.experience}
+    ${input.mode === 'paid' ? `Orçamento: ${input.budget}` : `Recursos/Frequência: ${input.budget}`}
 
     Retorne um JSON seguindo estritamente o schema fornecido. Seja didático mas profissional.
   `;
@@ -61,36 +67,56 @@ export const generateTrafficStrategy = async (input: UserInput): Promise<Traffic
         }
     });
 
-    return JSON.parse(response.text || '{}') as TrafficStrategy;
+    const result = JSON.parse(response.text || '{}');
+    return { ...result, mode: input.mode } as TrafficStrategy;
 };
 
 
 
-export const diagnoseMetrics = async (niche: string, metrics: CampaignMetrics): Promise<string> => {
+export const diagnoseMetrics = async (niche: string, metrics: CampaignMetrics, mode: 'paid' | 'organic' = 'paid'): Promise<string> => {
     const ai = getAI();
-    const prompt = `
-    Aja como um Consultor Sênior de Tráfego Direcionado a Dados (Data-Driven). 
-    Analise estes dados de performance para o nicho de: **${niche}**
 
-    **Métricas Atuais:**
-    - Investimento Total: ${metrics.spend}
+    const persona = mode === 'paid'
+        ? 'Gestor de Tráfego de Elite focado em Lucratividade Máxima'
+        : 'Estrategista de Growth Orgânico focado em Viralização e Retenção';
+
+    const metricDetails = mode === 'paid'
+        ? `- Investimento Total: ${metrics.spend}
     - CTR (Taxa de Clique): ${metrics.ctr}
     - CPC (Custo por Clique): ${metrics.cpc}
-    - Conversões: ${metrics.conversions}
+    - Conversões: ${metrics.conversions}`
+        : `- Alcance Total: ${metrics.reach}
+    - Taxa de Engajamento: ${metrics.engagement}
+    - CTR Orgânico: ${metrics.ctr}
+    - Conversões Orgânicas: ${metrics.conversions}`;
+
+    const mission = mode === 'paid'
+        ? `1. Interprete os números: O que eles dizem sobre a oferta e os anúncios?
+    2. Identifique onde está "vazando dinheiro" e qual o maior gargalo atual.
+    3. Calcule o ROAS ou CPA se os dados permitirem e dê um parecer real: Escalar, Ajustar ou Parar?
+    4. Projete um plano de 7 dias para virar o jogo ou potencializar o lucro.`
+        : `1. Analise a saúde do seu conteúdo: O alcance está proporcional ao engajamento?
+    2. Identifique por que o público não está convertendo: Problema na mensagem ou na CTA?
+    3. Dê um parecer real: O conteúdo tem potencial viral ou está estagnado?
+    4. Projete um plano de 7 dias de pautas e melhorias para destravar o crescimento orgânico.`;
+
+    const prompt = `
+    Aja como um ${persona}. 
+    Analise estes dados de performance ${mode === 'paid' ? 'PAGOS' : 'ORGÂNICOS'} para o nicho de: **${niche}**
+
+    **Métricas Atuais:**
+    ${metricDetails}
 
     **Sua Missão:**
-    1. Calcule o ROAS Estimado ou Custo por Aquisição (CPA) se possível.
-    2. Identifique "furos" no funil (Ex: CTR alto com CPC alto, ou muitas conversões mas ROI possivelmente baixo).
-    3. Dê um diagnóstico brutalmente honesto: O tráfego está saudável ou o usuário está jogando dinheiro fora?
-    4. Projete o que deve ser feito nos próximos 7 dias para melhorar os resultados.
+    ${mission}
 
-    **Regras de Formatação:**
-    - Use # para o Título (Ex: Diagnóstico de Performance)
-    - Use ## para seções (Análise Crítica, Próximos Passos)
-    - Use tabelas Markdown se ajudar na visualização de cálculos.
+    **Regras de Formatação (Obrigatórias):**
+    - Use # para o Título principal: **Raio-X de Performance ${mode === 'paid' ? 'Paga' : 'Orgânica'}**
+    - Use ## para seções (Visão Geral, Pontos de Atenção, Plano de Ação)
+    - **IMPORTANTE**: Sempre que possível, apresente cálculos, comparativos ou métricas chave em **TABELAS MARKDOWN**. Isso é crucial para a leitura rápida.
     - Destaque termos técnicos em **negrito**.
     
-    O tom deve ser de um mentor sênior e direto ao ponto. Fale em Português do Brasil.
+    O tom deve ser direto, motivador e extremamente estratégico. Fale em Português do Brasil.
   `;
 
     const response = await ai.models.generateContent({
