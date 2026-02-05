@@ -57,10 +57,11 @@ const HistorySidebar: React.FC<HistorySidebarProps> = ({
                             <div
                                 key={item.id}
                                 className={`
-                                    group relative p-4 rounded-2xl border-2 transition-all cursor-pointer
-                                    ${currentId === item.id
-                                        ? 'border-indigo-600 bg-indigo-50'
-                                        : 'border-slate-100 hover:border-indigo-200 bg-white shadow-sm'}
+                                    group relative p-4 rounded-2xl border-2 transition-all cursor-pointer shadow-sm
+                                    ${item.mode === 'organic'
+                                        ? (currentId === item.id ? 'border-emerald-600 bg-emerald-50' : 'border-slate-100 hover:border-emerald-200 bg-white')
+                                        : (currentId === item.id ? 'border-indigo-600 bg-indigo-50' : 'border-slate-100 hover:border-indigo-200 bg-white')
+                                    }
                                 `}
                                 onClick={() => onSelect(item)}
                             >
@@ -83,8 +84,14 @@ const HistorySidebar: React.FC<HistorySidebarProps> = ({
                                 <h4 className="font-bold text-slate-800 text-sm line-clamp-2 leading-tight">
                                     {item.overview.substring(0, 60)}...
                                 </h4>
-                                <div className="mt-3 flex gap-2">
-                                    <span className="px-2 py-0.5 bg-slate-100 text-[10px] font-bold text-slate-500 rounded uppercase">
+                                <div className="mt-3 flex flex-wrap items-center gap-2">
+                                    <span className={`flex-shrink-0 px-2 py-0.5 text-[9px] font-black rounded uppercase tracking-wider whitespace-nowrap ${item.mode === 'organic'
+                                        ? 'bg-emerald-100 text-emerald-700'
+                                        : 'bg-indigo-100 text-indigo-700'
+                                        }`}>
+                                        {item.mode === 'organic' ? '🌿 Orgânico' : '💰 Pago'}
+                                    </span>
+                                    <span className="px-2 py-0.5 bg-slate-100 text-[9px] font-bold text-slate-500 rounded uppercase tracking-wider truncate max-w-[150px]" title={item.recommendedPlatform}>
                                         {item.recommendedPlatform}
                                     </span>
                                 </div>

@@ -88,8 +88,8 @@ const StrategyDisplay: React.FC<StrategyDisplayProps> = ({ strategy, onReset }) 
             <section className="bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-700 text-white p-6 sm:p-8 rounded-3xl shadow-2xl relative overflow-hidden border border-white/10 print:bg-none print:text-black print:p-0 print:shadow-none">
                 <div className="relative z-10">
                     <div className="flex justify-between items-start">
-                        <div className="mb-6 inline-block bg-white/20 backdrop-blur-sm px-4 py-1 rounded-md text-xs font-bold uppercase tracking-widest border border-white/30 print:hidden">
-                            Estratégia Personalizada
+                        <div className="mb-6 inline-block bg-white/20 backdrop-blur-sm px-4 py-1 rounded-md text-xs font-bold uppercase tracking-widest border border-white/30 print:border-indigo-200 print:text-indigo-800 print:bg-indigo-50">
+                            Estratégia de {strategy.mode === 'organic' ? 'Tráfego Orgânico' : 'Tráfego Pago'}
                         </div>
                         <button
                             onClick={handlePrint}
@@ -99,7 +99,7 @@ const StrategyDisplay: React.FC<StrategyDisplayProps> = ({ strategy, onReset }) 
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
                         </button>
                     </div>
-                    <h1 className="text-2xl sm:text-4xl font-black mb-4 leading-tight">Plano de Execução 🚀</h1>
+                    <h1 className="text-2xl sm:text-4xl font-black mb-4 leading-tight">Plano de Execução {strategy.mode === 'organic' ? '🌿' : '🚀'}</h1>
                     <p className="text-indigo-50 text-sm sm:text-lg leading-relaxed max-w-2xl font-medium print:text-slate-700">{strategy.overview}</p>
 
                     <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-4 bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/20 print:bg-slate-100 print:text-black">

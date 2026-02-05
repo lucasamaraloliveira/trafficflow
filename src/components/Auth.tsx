@@ -40,8 +40,8 @@ const Auth: React.FC<AuthProps> = ({ initialMode, onSuccess, onSwitchMode }) => 
                     </h2>
                     <p className="text-slate-500 font-medium">
                         {mode === 'login'
-                            ? 'Acesse suas estratégias de tráfego agora.'
-                            : 'Comece a escalar seus anúncios hoje mesmo.'}
+                            ? 'Acesse suas estratégias de crescimento agora.'
+                            : 'Comece a escalar seu negócio hoje mesmo.'}
                     </p>
                 </div>
 

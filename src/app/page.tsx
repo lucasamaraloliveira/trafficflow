@@ -52,12 +52,15 @@ export default function Home() {
     }
   }, []);
 
-  // Salvar estratégia
+  // Salvar estratégia e atualizar título
   useEffect(() => {
     if (strategy) {
       localStorage.setItem('traffic_flow_strategy', JSON.stringify(strategy));
+      const modeText = strategy.mode === 'organic' ? 'Orgânico' : 'Tráfego Pago';
+      document.title = `Plano ${modeText} — TrafficFlow AI`;
     } else {
       localStorage.removeItem('traffic_flow_strategy');
+      document.title = "TrafficFlow AI — Estrategista de Growth";
     }
   }, [strategy]);
 
